@@ -23,7 +23,7 @@
       </h2>
       {%- case block.type -%}
         {%- when 'policies' -%}
-          <ul class="policy-links">
+          <ul class="policy-links" style="--rows: {{ shop.policies.size | divided_by: 2.0 | ceil }}">
             {%- for policy in shop.policies -%}
               <li><a href="{{ policy.url }}">{{ policy.title | escape }}</a></li>
             {%- endfor -%}

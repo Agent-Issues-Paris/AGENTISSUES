@@ -1368,12 +1368,33 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-/* ---------- policy pages: one box per section ---------- */
+/* ---------- policy pages: sections grouped into boxes ---------- */
 // Shopify writes the policy HTML, so the theme can only rearrange it here. A
 // section starts at an <h2>, or at a line in Shopify's "bold line, then line
 // break" format (shipping policy). Without JS the page keeps a single frame.
 // Everything below a line that says only "Version française" is the French
 // text: it stays hidden behind an EN / FR switch. /policies/...#fr opens it.
+// POLICY_BOXES lists, per page, the headings that open a new box; any other
+// heading continues the box above it. A page not listed gets a box per section.
+var POLICY_BOXES = {
+  'terms-of-service': [
+    'who we are', 'delivery', 'right of withdrawal', 'legal guarantees', 'our liability', 'withdrawal form',
+    'vendeur', 'livraison', 'droit de rétractation', 'garanties légales', 'responsabilité', 'formulaire de rétractation'
+  ],
+  'refund-policy': [
+    'returns within 30 days', 'pre-orders',
+    'retours sous 30 jours', 'précommandes'
+  ],
+  'shipping-policy': [
+    'where we ship from', 'shipping methods and delivery times', 'tracking',
+    'expédition', 'modes, délais et frais de livraison', 'suivi et adresse'
+  ],
+  'privacy-policy': [
+    'who is responsible for your data', 'personal information we collect or process',
+    'how we disclose personal information', "children's data", 'your rights and choices'
+  ]
+};
+
 document.addEventListener('DOMContentLoaded', function () {
   var container = document.querySelector('.shopify-policy__container');
   var body = container && container.querySelector('.rte');
@@ -1401,6 +1422,37 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   var title = container.querySelector('.shopify-policy__title h1');
+  var starts = POLICY_BOXES[location.pathname.split('/').pop()];
+
+  // "8. Right of withdrawal" matches 'right of withdrawal'
+  function opensBox(heading, version) {
+    if (!starts || version.children.length === 1) return true;
+    var name = heading.textContent.trim().toLowerCase().normalize('NFC').replace(/^\d+\.\s*/, '').replace(/’/g, "'");
+    return starts.indexOf(name) !== -1;
+  }
+
+  // @handles link to Instagram, as in the other boxes (instagram-handles.liquid)
+  function linkHandles(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    var texts = [];
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement.closest('a')) texts.push(walker.currentNode);
+    }
+    texts.forEach(function (node) {
+      var match;
+      while ((match = /(^|\s)@(\w+(?:\.\w+)*)/.exec(node.data))) {
+        var handle = node.splitText(match.index + match[1].length);
+        node = handle.splitText(match[2].length + 1);
+        var link = document.createElement('a');
+        link.className = 'text-link';
+        link.href = 'https://www.instagram.com/' + match[2] + '/';
+        link.target = '_blank';
+        link.rel = 'noopener';
+        handle.parentNode.replaceChild(link, handle);
+        link.appendChild(handle);
+      }
+    });
+  }
 
   function newVersion(lang) {
     var version = document.createElement('div');
@@ -1423,7 +1475,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var version = versions[versions.length - 1];
     var heading = el.tagName === 'H2' ? el : splitBoldLine(el);
     if (heading) {
-      version.appendChild(newBox());
+      if (opensBox(heading, version)) version.appendChild(newBox());
       version.lastChild.appendChild(heading);
       if (heading === el) return;
     }
@@ -1455,7 +1507,10 @@ document.addEventListener('DOMContentLoaded', function () {
     showFromHash();
   }
 
+  versions.forEach(linkHandles);
   container.innerHTML = '';
   versions.forEach(function (version) { container.appendChild(version); });
   container.classList.add('is-boxed');
+  // a page that is one short box (contact) sits small in the middle
+  if (versions.length === 1 && versions[0].children.length === 1) container.classList.add('is-single');
 });

@@ -1419,7 +1419,7 @@ main {
   color: red;
 }
 
-/* theme.js splits the policy into one box per section */
+/* theme.js groups the policy sections into boxes */
 .shopify-policy__container.is-boxed {
   padding: 0 !important;
   border: 0;
@@ -1478,6 +1478,18 @@ main {
 
 .info-box.policy-box > :last-child {
   margin-bottom: 0;
+}
+
+/* contact: one short box, as wide as its text, centred under the logo */
+.is-single .policy-box {
+  align-self: center;
+  max-width: 100%;
+}
+
+.is-single .policy-box a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
 }
 
 .policy-box a {
@@ -1861,6 +1873,21 @@ a.ticker:hover .ticker__track span {
 
 .policy-links li + li {
   margin-top: 3px;
+}
+
+/* the POLICIES box: two columns, as wide as their links; --rows is half
+   the number of policies (info-row.liquid) */
+.info-box--policies .policy-links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--rows, 3), auto);
+  grid-template-columns: auto max-content; /* only the first column may wrap */
+  justify-content: start;
+  gap: 3px 14px;
+}
+
+.info-box--policies .policy-links li {
+  margin: 0;
 }
 
 .policy-links li.policy-links__gap {
