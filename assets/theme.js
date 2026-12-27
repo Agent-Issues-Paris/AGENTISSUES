@@ -1372,6 +1372,8 @@ document.addEventListener('DOMContentLoaded', function () {
 // Shopify writes the policy HTML, so the theme can only rearrange it here. A
 // section starts at an <h2>, or at a line in Shopify's "bold line, then line
 // break" format (shipping policy). Without JS the page keeps a single frame.
+// Everything below a line that says only "Version française" is the French
+// text: it stays hidden behind an EN / FR switch. /policies/...#fr opens it.
 document.addEventListener('DOMContentLoaded', function () {
   var container = document.querySelector('.shopify-policy__container');
   var body = container && container.querySelector('.rte');
@@ -1398,22 +1400,62 @@ document.addEventListener('DOMContentLoaded', function () {
     return heading;
   }
 
-  var boxes = [newBox()];
   var title = container.querySelector('.shopify-policy__title h1');
-  if (title) boxes[0].appendChild(title);
+
+  function newVersion(lang) {
+    var version = document.createElement('div');
+    version.className = 'policy-version';
+    version.lang = lang;
+    version.appendChild(newBox());
+    if (title) version.lastChild.appendChild(title.cloneNode(true));
+    return version;
+  }
+
+  var versions = [newVersion('en')];
 
   Array.prototype.slice.call(root.children).forEach(function (el) {
-    if (!el.textContent.trim()) return; // Shopify leaves empty paragraphs behind
+    var text = el.textContent.trim();
+    if (!text) return; // Shopify leaves empty paragraphs behind
+    if (versions.length === 1 && /^version fran[cç]aise$/i.test(text.normalize('NFC'))) {
+      versions.push(newVersion('fr'));
+      return;
+    }
+    var version = versions[versions.length - 1];
     var heading = el.tagName === 'H2' ? el : splitBoldLine(el);
     if (heading) {
-      boxes.push(newBox());
-      boxes[boxes.length - 1].appendChild(heading);
+      version.appendChild(newBox());
+      version.lastChild.appendChild(heading);
       if (heading === el) return;
     }
-    boxes[boxes.length - 1].appendChild(el);
+    version.lastChild.appendChild(el);
   });
 
+  function showVersion(lang) {
+    versions.forEach(function (version) { version.hidden = version.lang !== lang; });
+  }
+
+  if (versions.length > 1) {
+    versions.forEach(function (version) {
+      var other = version.lang === 'en' ? 'fr' : 'en';
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'policy-lang';
+      button.lang = other;
+      button.textContent = other.toUpperCase();
+      button.setAttribute('aria-label', other === 'fr' ? 'Version française' : 'English version');
+      button.addEventListener('click', function () {
+        showVersion(other);
+        history.replaceState(history.state, '', other === 'fr' ? '#fr' : location.pathname + location.search);
+        versions.filter(function (v) { return v.lang === other; })[0].querySelector('.policy-lang').focus();
+      });
+      version.firstChild.insertBefore(button, version.firstChild.firstChild);
+    });
+    var showFromHash = function () { showVersion(location.hash === '#fr' ? 'fr' : 'en'); };
+    window.addEventListener('hashchange', showFromHash);
+    showFromHash();
+  }
+
   container.innerHTML = '';
-  boxes.forEach(function (box) { container.appendChild(box); });
+  versions.forEach(function (version) { container.appendChild(version); });
   container.classList.add('is-boxed');
 });

@@ -1421,12 +1421,36 @@ main {
 
 /* theme.js splits the policy into one box per section */
 .shopify-policy__container.is-boxed {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
   padding: 0 !important;
   border: 0;
   animation: none;
+}
+
+.policy-version {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.policy-version[hidden] {
+  display: none;
+}
+
+/* EN / FR switch in the corner of the title box */
+.policy-lang {
+  float: right;
+  margin: 0 0 5px 10px;
+  padding: 2px 8px;
+  border: 1px solid #000;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.policy-lang:hover {
+  border-color: red;
+  color: red;
 }
 
 .policy-box {
