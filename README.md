@@ -43,7 +43,7 @@ When a change ships, move the text from Новая версия to Сейчас 
 3. Magazine issues get the endless-strip layout automatically when listed in Theme settings → Issues (Issue 1 is preselected).
 4. **Online Store → Pages → Add page** titled "About" (handle `about`), template `page.about`.
 5. **Settings → Customer privacy → Cookie banner:** turn off Shopify's own banner. The theme shows its own (Theme settings → Cookie banner), wired to Shopify's Customer Privacy API.
-6. **Settings → Policies:** fill in refund, privacy, terms and shipping. They are linked from the POLICIES box and render inside the site frame.
+6. **Settings → Policies:** fill in refund, privacy, terms and shipping. They are linked from the POLICIES box and render inside the site frame. For a French version, put a line with only `Version française` under the English text and the French text below it: the page then shows an EN / FR button, and `/policies/...#fr` opens the French text.
 7. **Settings → Custom data → Products:** add a definition `custom.specs` (Multi-line text) for the SPECS box on issue pages. One spec per line; "Label: value" lines show with a label. Until Issue 1's metafield is filled, its SPECS come from Customize → Issue → "Issue 1 SPECS".
 8. **Theme settings → Product info box** is not shown on any page since 2026-10-27 (Ilya: not relevant for selling); its settings are kept in case the box comes back.
 9. **Online Store → Pages → Add page** titled "Contact" (handle `contact`), default template. The contact form appears on it by itself; messages go to the store email.
