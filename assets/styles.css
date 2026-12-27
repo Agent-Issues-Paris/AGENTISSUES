@@ -1911,6 +1911,20 @@ a.ticker:hover .ticker__track span {
   margin-top: 12px;
 }
 
+/* POLICIES: the note rests on the bottom edge when the row is taller */
+.info-box--policies {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-box--policies .policy-links {
+  margin-bottom: 12px;
+}
+
+.info-box--policies p.policy-note {
+  margin-top: auto;
+}
+
 /* ---------- cart: page buttons, empty cart, picks from the shop ---------- */
 .cart-controls.cart-controls--page {
   grid-template-columns: 1fr 1fr;
