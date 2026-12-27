@@ -92,7 +92,7 @@
         "type": "textarea",
         "id": "home_description",
         "label": "Home page description (search results)",
-        "default": "Agent Issues is an independent print magazine from Paris on fashion, art, games and internet culture. 200+ pages, half text, half image. Preorder Issue 02 now!",
+        "default": "Agent Issues is an independent print magazine from Paris on fashion, art, games and internet culture. 200+ pages, half text, half image. Issue 02 is out now!",
         "info": "About 155 characters. Leave empty to use Online Store → Preferences."
       },
       {
