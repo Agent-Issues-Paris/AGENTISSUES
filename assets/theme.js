@@ -1255,7 +1255,8 @@ document.addEventListener('toggle', function (e) {
 document.addEventListener('submit', function (e) {
   var form = e.target;
   if (form.classList.contains('newsletter-form')) agentTrack('newsletter_submit', { area: agentArea(form) });
-  if (form.classList.contains('contact-form')) agentTrack('contact_submit');
+  if (form.classList.contains('join-form')) agentTrack('join_submit');
+  else if (form.classList.contains('contact-form')) agentTrack('contact_submit');
 }, true);
 
 // newsletter: only the box updates, the page stays. Shopify's hCaptcha keeps
@@ -1514,3 +1515,75 @@ document.addEventListener('DOMContentLoaded', function () {
   // a page that is one short box (contact) sits small in the middle
   if (versions.length === 1 && versions[0].children.length === 1) container.classList.add('is-single');
 });
+
+// "Agent application" popup (snippets/join-form.liquid): any link to #join
+// opens it, and so does an address that ends in #join
+(function () {
+  var dialog = document.querySelector('[data-join]');
+  if (!dialog || !dialog.showModal) return;
+  var form = dialog.querySelector('form');
+  var button = form.querySelector('[type="submit"]');
+  var error = dialog.querySelector('[data-join-error]');
+  var success = dialog.querySelector('[data-join-success]');
+  var buttonLabel = button.textContent;
+  var stars = dialog.querySelectorAll('[data-join-stars] svg');
+  var required = form.querySelectorAll('[required]');
+
+  // a star lights up for every required field that is filled in properly
+  function lightStars() {
+    required.forEach(function (field, i) {
+      if (stars[i]) stars[i].classList.toggle('is-lit', field.value.trim() !== '' && field.checkValidity());
+    });
+  }
+  form.addEventListener('input', lightStars);
+  form.addEventListener('change', lightStars);
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    lightStars();
+    agentTrack('join_open', { page_type: agentPageType() });
+  }
+
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href$="#join"]');
+    if (!link) return;
+    e.preventDefault();
+    open();
+  });
+  if (location.hash === '#join') open();
+
+  dialog.querySelector('[data-join-close]').addEventListener('click', function () { dialog.close(); });
+  // press and release both on the backdrop: selecting text out of a field must not close it
+  var pressedOutside = false;
+  dialog.addEventListener('pointerdown', function (e) { pressedOutside = e.target === dialog; });
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog && pressedOutside) dialog.close();
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+    error.hidden = true;
+    button.disabled = true;
+    button.textContent = 'SENDING...';
+    var request = form.dataset.endpoint
+      ? fetch(form.dataset.endpoint, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+      : Promise.reject(new Error('No form address in theme settings'));
+    request
+      .then(function (response) { return response.json(); })
+      .then(function (result) {
+        if (!result.ok) throw new Error('Application refused');
+        form.hidden = true;
+        success.querySelector('[data-join-name]').textContent = form.elements.name.value.trim().split(/\s+/)[0].slice(0, 20);
+        success.hidden = false;
+        success.focus();
+        agentTrack('join_sent', { page_type: agentPageType() });
+      })
+      .catch(function () { error.hidden = false; })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = buttonLabel;
+      });
+  });
+})();

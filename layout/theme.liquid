@@ -107,6 +107,8 @@
 
 {% render 'cookie-banner' %}
 
+{% render 'join-form' %}
+
 <script src="{{ 'theme.js' | asset_url }}" defer></script>
 {%- comment -%} Dev-only review toolbar: never sent to the published theme. {%- endcomment -%}
 {%- unless theme.role == 'main' -%}{% render 'agentation' %}{%- endunless -%}
