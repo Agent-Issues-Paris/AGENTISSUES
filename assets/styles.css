@@ -1925,6 +1925,17 @@ a.ticker:hover .ticker__track span {
   margin-top: auto;
 }
 
+/* a box's bottom line rests on the bottom edge when the row is taller */
+.info-box--box {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-box p.info-box__foot {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
 /* ---------- cart: page buttons, empty cart, picks from the shop ---------- */
 .cart-controls.cart-controls--page {
   grid-template-columns: 1fr 1fr;
@@ -2310,6 +2321,149 @@ main:has(.faq-row) > .shopify-section:has(.faq-row) {
   .faq-box--center,
   .faq-box--right {
     grid-column: auto;
+  }
+}
+
+/* ---------- agent application popup ---------- */
+/* the red of the stickers: white text that turns black on hover */
+.join-dialog {
+  width: min(440px, calc(100% - 20px));
+  max-height: calc(100% - 20px);
+  padding: 0;
+  border: 0;
+  background: #ed1c24;
+  color: #fff;
+}
+
+.join-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+html:has(.join-dialog[open]) {
+  overflow: hidden;
+}
+
+.join-dialog .info-box {
+  padding: 10px;
+}
+
+.join-dialog [hidden] {
+  display: none;
+}
+
+.join-dialog :focus-visible {
+  outline-color: #000;
+}
+
+.join-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.join-stars {
+  display: flex;
+  gap: 2px;
+  margin-top: -2px;
+}
+
+.join-stars path {
+  fill: transparent;
+  stroke: #fff;
+  transition: stroke 0.15s ease, fill 0.15s ease;
+}
+
+.join-stars .is-lit path {
+  fill: #ffd400;
+  stroke: #ffd400;
+}
+
+.join-stars .is-lit {
+  animation: star-pop 0.35s ease;
+}
+
+@keyframes star-pop {
+  50% { transform: scale(1.5) rotate(36deg); }
+  100% { transform: rotate(72deg); }
+}
+
+.join-dialog__close {
+  margin: -10px -10px 0 auto;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 24px/1 'Times New Roman', Times, serif;
+  cursor: pointer;
+}
+
+.join-dialog__close:hover,
+.join-dialog .info-box a.text-link:hover {
+  color: #000;
+}
+
+.join-form input,
+.join-form textarea {
+  background: #fff;
+  color: #000;
+}
+
+.join-form input:hover,
+.join-form input:focus,
+.join-form textarea:hover,
+.join-form textarea:focus {
+  border-color: #000;
+  outline: none;
+  box-shadow: inset 0 0 0 1px #000;
+}
+
+.join-form ::placeholder {
+  color: #000;
+  opacity: 0.35;
+}
+
+.join-form .contact-form__send button:hover {
+  border-color: #000;
+  background: #fff;
+  color: #000;
+}
+
+.join-form .newsletter-form__error {
+  color: #fff;
+}
+
+.join-form__trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.info-box p.join-form__note {
+  font-size: 12px;
+}
+
+.join-success {
+  outline: none;
+}
+
+.join-success__sticker {
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  margin: 26px auto 30px;
+  padding: 5px 8px;
+  background: #fff;
+  color: #ed1c24;
+  font: 400 22px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  transform: rotate(-6deg);
+  animation: sticker-wiggle 0.25s ease-in-out infinite;
+}
+
+@media (max-width: 700px) {
+  /* iPhone zooms the page into any field smaller than 16px */
+  .join-form input,
+  .join-form textarea {
+    font-size: 16px;
   }
 }
 

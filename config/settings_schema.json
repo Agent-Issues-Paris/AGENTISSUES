@@ -200,6 +200,17 @@
     ]
   },
   {
+    "name": "Agent application",
+    "settings": [
+      {
+        "type": "text",
+        "id": "join_endpoint",
+        "label": "Form address",
+        "info": "Google Apps Script web app URL (ends in /exec). Setup: docs/join-form in the repository. Links to #join open the form."
+      }
+    ]
+  },
+  {
     "name": "Analytics",
     "settings": [
       {
